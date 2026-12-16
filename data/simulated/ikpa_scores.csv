@@ -1,0 +1,37 @@
+dataset_id,data_classification,period,region,satker,indicator,score
+SIM-IKPA-2026,SIMULATED,2026-04,Kota Lubuk Linggau,SATKER-LLG-01,Realisasi Anggaran,88.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kota Lubuk Linggau,SATKER-LLG-01,Kualitas Perencanaan,84.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kota Lubuk Linggau,SATKER-LLG-02,Realisasi Anggaran,91.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kota Lubuk Linggau,SATKER-LLG-02,Kualitas Perencanaan,87.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas,SATKER-MURA-01,Realisasi Anggaran,82.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas,SATKER-MURA-01,Kualitas Perencanaan,79.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas,SATKER-MURA-02,Realisasi Anggaran,86.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas,SATKER-MURA-02,Kualitas Perencanaan,81.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Realisasi Anggaran,76.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Kualitas Perencanaan,73.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Realisasi Anggaran,80.0
+SIM-IKPA-2026,SIMULATED,2026-04,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Kualitas Perencanaan,78.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kota Lubuk Linggau,SATKER-LLG-01,Realisasi Anggaran,89.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kota Lubuk Linggau,SATKER-LLG-01,Kualitas Perencanaan,85.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kota Lubuk Linggau,SATKER-LLG-02,Realisasi Anggaran,90.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kota Lubuk Linggau,SATKER-LLG-02,Kualitas Perencanaan,88.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas,SATKER-MURA-01,Realisasi Anggaran,84.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas,SATKER-MURA-01,Kualitas Perencanaan,80.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas,SATKER-MURA-02,Realisasi Anggaran,87.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas,SATKER-MURA-02,Kualitas Perencanaan,83.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Realisasi Anggaran,79.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Kualitas Perencanaan,75.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Realisasi Anggaran,82.0
+SIM-IKPA-2026,SIMULATED,2026-05,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Kualitas Perencanaan,80.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kota Lubuk Linggau,SATKER-LLG-01,Realisasi Anggaran,87.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kota Lubuk Linggau,SATKER-LLG-01,Kualitas Perencanaan,86.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kota Lubuk Linggau,SATKER-LLG-02,Realisasi Anggaran,92.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kota Lubuk Linggau,SATKER-LLG-02,Kualitas Perencanaan,87.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas,SATKER-MURA-01,Realisasi Anggaran,81.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas,SATKER-MURA-01,Kualitas Perencanaan,77.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas,SATKER-MURA-02,Realisasi Anggaran,88.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas,SATKER-MURA-02,Kualitas Perencanaan,82.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Realisasi Anggaran,75.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas Utara,SATKER-MURATARA-01,Kualitas Perencanaan,72.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Realisasi Anggaran,81.0
+SIM-IKPA-2026,SIMULATED,2026-06,Kabupaten Musi Rawas Utara,SATKER-MURATARA-02,Kualitas Perencanaan,78.0

@@ -1,0 +1,32 @@
+# Python and local configuration
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Internal data is never versioned. Only the explanatory README is retained.
+data/internal/*
+!data/internal/README.md
+
+# Local exports and operational artifacts
+exports/
+*.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test and build artifacts
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/

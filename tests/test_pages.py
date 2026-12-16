@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+PROTOTYPE_DIR = Path(__file__).resolve().parents[1] / "prototype"
+if str(PROTOTYPE_DIR) not in sys.path:
+    sys.path.insert(0, str(PROTOTYPE_DIR))
+
+
+@pytest.mark.parametrize(
+    ("filename", "minimum_charts"),
+    [
+        ("1_Executive_Dashboard.py", 1),
+        ("2_Monitoring_APBN.py", 2),
+        ("3_IKPA_Intelligence.py", 2),
+        ("4_Pemantauan_Fiskal_Regional.py", 3),
+        ("5_Reporting_Center.py", 0),
+    ],
+)
+def test_all_module_pages_render_without_exception(filename: str, minimum_charts: int) -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / filename).run(timeout=30)
+    assert not app.exception
+    assert len(app.get("plotly_chart")) >= minimum_charts
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "1_Executive_Dashboard.py",
+        "2_Monitoring_APBN.py",
+        "3_IKPA_Intelligence.py",
+        "4_Pemantauan_Fiskal_Regional.py",
+    ],
+)
+def test_plotly_charts_use_explicit_light_indonesian_layout(filename: str) -> None:
+    """Protect the visual system from a dark/default Plotly regression."""
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / filename).run(timeout=30)
+    assert not app.exception
+
+    for chart in app.get("plotly_chart"):
+        layout = json.loads(chart.proto.spec)["layout"]
+        assert layout["paper_bgcolor"] == "#FFFFFF"
+        assert layout["plot_bgcolor"] == "#FFFFFF"
+        assert layout["font"]["color"] == "#24364B"
+        assert layout["title"]["text"]
+
+
+def test_filters_can_produce_a_safe_empty_state() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "2_Monitoring_APBN.py").run(timeout=30)
+    app.multiselect[2].set_value([]).run(timeout=30)
+    assert not app.exception
+    assert any("Tidak ada data" in warning.value for warning in app.warning)
+
+
+def test_executive_period_filter_updates_kpis_and_chart() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "1_Executive_Dashboard.py").run(timeout=30)
+    all_periods_value = app.metric[0].value
+    app.multiselect[0].set_value(["2026-06"]).run(timeout=30)
+    assert not app.exception
+    assert app.metric[0].value != all_periods_value
+    assert len(app.get("plotly_chart")) == 1
+
+
+def test_executive_kpis_use_compact_rupiah_format() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "1_Executive_Dashboard.py").run(timeout=30)
+    assert app.metric[0].value == "Rp216,00 miliar"
+    assert app.metric[1].value == "Rp26,52 miliar"
+
+
+def test_reporting_public_rejection_and_nonpublic_exports() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "5_Reporting_Center.py").run(timeout=30)
+    assert any("Ekspor publik ditolak" in error.value for error in app.error)
+    app.toggle[0].set_value(False).run(timeout=30)
+    assert not app.exception
+    assert [button.label for button in app.download_button] == ["Unduh Excel", "Unduh PDF"]
