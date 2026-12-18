@@ -20,6 +20,7 @@ if str(PROTOTYPE_DIR) not in sys.path:
         ("3_IKPA_Intelligence.py", 2),
         ("4_Pemantauan_Fiskal_Regional.py", 3),
         ("5_Reporting_Center.py", 0),
+        ("6_Admin_Data.py", 0),
     ],
 )
 def test_all_module_pages_render_without_exception(filename: str, minimum_charts: int) -> None:
@@ -46,7 +47,7 @@ def test_plotly_charts_use_explicit_light_indonesian_layout(filename: str) -> No
         layout = json.loads(chart.proto.spec)["layout"]
         assert layout["paper_bgcolor"] == "#FFFFFF"
         assert layout["plot_bgcolor"] == "#FFFFFF"
-        assert layout["font"]["color"] == "#24364B"
+        assert layout["font"]["color"] == "#172B4D"
         assert layout["title"]["text"]
 
 
@@ -72,9 +73,21 @@ def test_executive_kpis_use_compact_rupiah_format() -> None:
     assert app.metric[1].value == "Rp26,52 miliar"
 
 
-def test_reporting_public_rejection_and_nonpublic_exports() -> None:
+def test_reporting_center_renders_all_report_modules_and_history() -> None:
     app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "5_Reporting_Center.py").run(timeout=30)
-    assert any("Ekspor publik ditolak" in error.value for error in app.error)
-    app.toggle[0].set_value(False).run(timeout=30)
     assert not app.exception
-    assert [button.label for button in app.download_button] == ["Unduh Excel", "Unduh PDF"]
+    assert len(app.selectbox) >= 1
+    assert any("SIMULATED" in warning.value for warning in app.warning)
+
+
+def test_reporting_public_mode_rejects_mixed_simulated_data() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "5_Reporting_Center.py").run(timeout=30)
+    app.radio[0].set_value("Publikasi publik").run(timeout=30)
+    assert not app.exception
+    assert any("Ekspor publik ditolak" in error.value for error in app.error)
+
+
+def test_admin_page_fails_closed_when_password_secret_is_missing() -> None:
+    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "6_Admin_Data.py").run(timeout=30)
+    assert not app.exception
+    assert any("ADMIN_PASSWORD belum dikonfigurasi" in error.value for error in app.error)

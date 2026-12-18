@@ -184,3 +184,23 @@ def test_excel_template_validation_rejects_duplicate_headers_and_non_numeric_val
     buffer = BytesIO()
     workbook.save(buffer)
     assert not validate_ikpa_excel(buffer.getvalue(), "template.xlsx").valid
+
+
+def test_report_workbook_contains_separate_module_sheets() -> None:
+    from prototype.kppn_treasury.reporting import build_report_workbook
+    content = build_report_workbook(
+        "Laporan Eksekutif", "SIMULATED", ["2026-06"], ["Wilayah A"],
+        {"APBN": pd.DataFrame({"allocation": [100], "realization": [20]}),
+         "IKPA": pd.DataFrame({"nilai_akhir": [95]})},
+        pd.DataFrame(), {},
+    )
+    workbook = openpyxl.load_workbook(BytesIO(content), read_only=True)
+    assert workbook.sheetnames == ["Ringkasan", "APBN", "IKPA"]
+
+
+def test_report_pdf_contains_document_header() -> None:
+    from prototype.kppn_treasury.reporting import build_report_pdf
+    content = build_report_pdf("Laporan IKPA", "PUBLIC", ["2026-08"], [],
+                               {"IKPA": pd.DataFrame({"satker": ["Satker A"], "nilai_akhir": [99]})},
+                               pd.DataFrame(), {})
+    assert content.startswith(b"%PDF")

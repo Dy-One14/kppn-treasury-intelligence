@@ -1,32 +1,26 @@
-# KPPN Treasury Intelligence — Streamlit Prototype v0.1
+# KPPN Treasury Intelligence
 
-A local, non-production demonstration for KPPN Lubuk Linggau. It implements the
-five proposed MVP screens: Executive Dashboard, Monitoring APBN, IKPA
-Intelligence, Pemantauan Fiskal Regional, and Reporting Center.
+Streamlit application for treasury monitoring and intelligence.
 
-## Run locally
-
-Use Python 3.11+ in a virtual environment, then install dependencies and start
-the multipage app from the repository root:
-
+Run locally:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run prototype/app.py
+python -m pip install -r requirements.txt
+python -m streamlit run prototype/app.py
 ```
 
-Run tests with `pytest -q`. The default data is synthetic and clearly marked
-`SIMULATED` in the interface and exports. The prototype does not access SAKTI,
-SPAN, a production database, or any external operational service.
+The app includes Executive Dashboard, Monitoring APBN, IKPA Intelligence, Pemantauan Fiskal Regional, Reporting Center, and Admin Data.
 
-For an approved public-data-only demonstration, package only `data/public/` and
-set `KPPN_ALLOWED_CLASSIFICATIONS=PUBLIC` before starting Streamlit. The
-default is `SIMULATED`; never set this variable to `INTERNAL` on a public host.
+Data boundaries:
+- Public IKPA: curated KPPN Lubuk Linggau data for August 2026.
+- Simulated APBN and regional fiscal data: visibly labelled SIMULATED.
+- 2022–2025 IKPA archives: no numeric score tables were present in supplied files.
 
-## Design boundary
+Admin:
+- Configure `ADMIN_PASSWORD` in Streamlit Secrets.
+- Configure `GITHUB_TOKEN`, `GITHUB_REPOSITORY`, and `GITHUB_DATA_BRANCH` for persistent storage on the private GitHub data branch.
+- Without GitHub storage configuration, Admin can validate and preview workbooks but cannot persist uploads.
+- Never commit Streamlit Secrets or operational/internal datasets.
 
-This is an approved-exception proof of concept requested as Streamlit. It does
-not replace the documented production architecture, which remains subject to
-the pending ADRs, hosting evidence, server-side authorization, and data-owner
-approval. A Streamlit filter or selector is not a production security control.
+See `docs/admin-data-operations.md` for details.

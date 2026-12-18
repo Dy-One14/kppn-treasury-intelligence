@@ -14,8 +14,7 @@ record/metadata classification mismatches.
 When datasets are combined, every record retains `dataset_id` and
 `data_classification`; the result receives the most restrictive source label:
 `INTERNAL` > `SIMULATED` > `PUBLIC`. The public-report guard rejects everything
-other than validated, published `PUBLIC` data. Default loading selects only the
-simulated directory, so classifications are never silently blended.
+other than validated, published `PUBLIC` data. Each page declares the classifications it is allowed to load. The Executive Dashboard and Reporting Center explicitly load PUBLIC plus SIMULATED datasets; the IKPA page reads only the curated PUBLIC IKPA dataset. Classifications are never silently blended.
 
 Internal directory contents are Git-ignored. This is an accidental-commit
 control, not a substitute for approved storage or server-side access control.

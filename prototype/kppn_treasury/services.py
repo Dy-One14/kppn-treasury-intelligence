@@ -135,7 +135,7 @@ def report_allowed(frame: pd.DataFrame, metadata: pd.DataFrame, public_only: boo
 def dataframe_to_excel(frame: pd.DataFrame, title: str, classification: str) -> bytes:
     output = BytesIO()
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        pd.DataFrame({"Keterangan": ["KPPN Treasury Intelligence — PROTOTYPE", f"Klasifikasi hasil: {classification}", "Bukan data operasional resmi."]}).to_excel(writer, sheet_name="Informasi", index=False)
+        pd.DataFrame({"Keterangan": ["KPPN Treasury Intelligence", f"Klasifikasi hasil: {classification}", "Sumber, periode, dan klasifikasi mengikuti metadata dataset."]}).to_excel(writer, sheet_name="Informasi", index=False)
         frame.to_excel(writer, sheet_name="Data", index=False)
     return output.getvalue()
 
@@ -148,9 +148,9 @@ def dataframe_to_pdf(frame: pd.DataFrame, title: str, classification: str) -> by
 
     output = BytesIO()
     styles = getSampleStyleSheet()
-    content = [Paragraph("KPPN Treasury Intelligence — PROTOTYPE", styles["Title"]),
+    content = [Paragraph("KPPN Treasury Intelligence", styles["Title"]),
                Paragraph(title, styles["Heading2"]),
-               Paragraph(f"Klasifikasi hasil: {classification}. Bukan data operasional resmi.", styles["BodyText"]), Spacer(1, 10)]
+               Paragraph(f"Klasifikasi hasil: {classification}. Sumber, periode, dan klasifikasi mengikuti metadata dataset.", styles["BodyText"]), Spacer(1, 10)]
     preview = frame.head(25).copy().fillna("Tidak tersedia")
     values = [list(preview.columns)] + [[str(cell)[:32] for cell in row] for row in preview.itertuples(index=False, name=None)]
     table = Table(values, repeatRows=1)

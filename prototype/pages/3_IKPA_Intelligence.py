@@ -1,91 +1,150 @@
+from pathlib import Path
+
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from kppn_treasury.analytics import early_warning_declines, indicator_distribution, rank_satker_by_period
-from kppn_treasury.excel_intake import validate_ikpa_excel
-from kppn_treasury.services import filter_frame, ikpa_summary, load_prototype_data
-from kppn_treasury.ui import (
-    chart_config,
-    classification_badge,
-    common_filters,
-    configure_page,
-    metadata_expander,
-    render_kpi_grid,
-    style_plotly_figure,
+from kppn_treasury.storage import load_saved_ikpa_batches
+from kppn_treasury.services import validate_dataset
+from kppn_treasury.ui import chart_config, classification_badge, configure_page, metadata_expander, render_hero, render_kpi_grid, style_plotly_figure
+
+configure_page("IKPA Intelligence", data_classification="PUBLIC")
+ROOT = Path(__file__).resolve().parents[2]
+PUBLIC = ROOT / "data" / "public"
+satker_path = PUBLIC / "ikpa_satker_2026.csv"
+scores_path = PUBLIC / "ikpa_scores.csv"
+archive_path = PUBLIC / "ikpa_archive_register.csv"
+metadata_path = PUBLIC / "dataset_metadata.csv"
+
+satker = pd.read_csv(satker_path, dtype={"kode_ba": str, "kode_satker": str})
+base_scores = pd.read_csv(scores_path, dtype={"kode_ba": str, "kode_satker": str})
+archive = pd.read_csv(archive_path)
+metadata = pd.read_csv(metadata_path)
+validate_dataset(metadata, base_scores)
+
+# If an administrator has stored a verified batch, it supersedes built-in rows for the same period.
+saved = load_saved_ikpa_batches()
+if not saved.empty:
+    saved_periods = set(saved["period"].astype(str))
+    satker = pd.concat([satker[~satker["period"].isin(saved_periods)], saved], ignore_index=True)
+    extra_metadata = []
+    for period in sorted(saved_periods):
+        extra_metadata.append({
+            "dataset_id": f"PUB-IKPA-LLG-{period}",
+            "dataset_name": f"IKPA KPPN Lubuk Linggau — {period}",
+            "data_classification": "PUBLIC",
+            "data_source": "Workbook yang diunggah melalui Admin Data dan lolos validasi teknis",
+            "reporting_period": period,
+            "indicator_definition": "Nilai indikator dan Nilai Akhir disalin dari workbook; tidak dihitung ulang.",
+            "data_owner": "KPPN Lubuk Linggau — publikasi dikonfirmasi administrator",
+            "validation_status": "Validated",
+            "publication_status": "Published",
+            "last_updated_at": "Tercatat pada batch database",
+        })
+    metadata = pd.concat([metadata, pd.DataFrame(extra_metadata)], ignore_index=True).drop_duplicates("dataset_id", keep="last")
+    saved_scores = saved.melt(
+        id_vars=["dataset_id", "data_classification", "period", "region", "kode_ba", "kode_satker", "satker", "nilai_akhir"],
+        value_vars=[column for column in [
+            "Revisi DIPA", "Deviasi Halaman III DIPA", "Penyerapan Anggaran",
+            "Belanja Kontraktual", "Penyelesaian Tagihan", "Pengelolaan UP dan TUP", "Capaian Output",
+        ] if column in saved.columns],
+        var_name="indicator",
+        value_name="score",
+    )
+    base_scores = base_scores[~base_scores["period"].isin(saved_periods)]
+    base_scores = pd.concat([base_scores, saved_scores], ignore_index=True)
+
+render_hero(
+    "IKPA Intelligence",
+    "Analisis kinerja pelaksanaan anggaran tingkat satker berdasarkan workbook sumber KPPN Lubuk Linggau.",
+    "PUBLIC DATA · SATKER PERFORMANCE",
 )
+st.caption("Sumber utama: workbook Indikator Pelaksanaan Anggaran Satker, sheet Data. Nilai Akhir disalin dari sumber dan tidak dihitung ulang.")
+classification_badge(satker)
 
-configure_page("IKPA Intelligence")
-data = load_prototype_data()
-periods, regions, classifications = common_filters(data, "ikpa")
-ikpa = filter_frame(data["ikpa"], periods, regions, classifications)
-st.warning(
-    "Metodologi IKPA resmi tidak disertakan dalam sumber prototype. Semua skor adalah rerata ilustratif tanpa bobot dan tidak boleh dipakai sebagai penilaian IKPA resmi.",
-    icon=":material/info:",
-)
-classification_badge(ikpa)
+periods = sorted(satker["period"].dropna().unique())
+month_names = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+def period_label(value: str) -> str:
+    year, month = value.split("-")
+    return f"{month_names[int(month)-1]} {year}"
+selected_period = st.selectbox("Periode laporan", periods, index=len(periods)-1, format_func=period_label)
+period_satker = satker[satker["period"] == selected_period].copy()
+period_scores = base_scores[base_scores["period"] == selected_period].copy()
+if period_scores.empty and selected_period == "2026-08":
+    period_scores = base_scores.copy()
 
-if not ikpa.empty:
-    render_kpi_grid([("Rerata skor ilustratif", f"{ikpa['score'].mean():.1f} / 100")])
-    indicator = indicator_distribution(ikpa).rename(columns={"indicator": "Indikator", "mean_score": "Rerata skor", "min_score": "Skor minimum", "max_score": "Skor maksimum", "observations": "Observasi"})
-    indicator_chart = px.bar(indicator, x="Indikator", y="Rerata skor", text_auto=".1f", range_y=[0, 100], color="Indikator")
-    indicator_chart.update_traces(hovertemplate="Indikator: %{x}<br>Rerata skor: %{y:.1f}<extra></extra>")
-    with st.container(border=True):
-        st.subheader("Performa indikator", icon=":material/bar_chart:")
-        st.caption("Skor ilustratif pada skala 0–100")
-        st.plotly_chart(
-            style_plotly_figure(indicator_chart, title="Rerata skor menurut indikator", x_title="Indikator", y_title="Skor ilustratif"),
-            width="stretch", theme=None, config=chart_config(),
-            alt="Rerata skor ilustratif untuk setiap indikator IKPA dalam data simulasi.",
-        )
-    attention = indicator[indicator["Rerata skor"] < 80]
-    with st.container(border=True):
-        st.subheader("Indikator membutuhkan perhatian", icon=":material/priority_high:")
-        if attention.empty:
-            st.success("Tidak ada indikator di bawah ambang ilustratif 80.", icon=":material/check_circle:")
-        else:
-            st.dataframe(attention, width="stretch", hide_index=True, alt="Indikator ilustratif dengan rerata skor di bawah 80.")
+render_kpi_grid([
+    ("Periode", period_label(selected_period)),
+    ("Jumlah satker", f"{period_satker['kode_satker'].nunique():,}"),
+    ("Rata-rata Nilai Akhir", f"{period_satker['nilai_akhir'].mean():.2f}".replace(".", ",")),
+    ("Rentang Nilai Akhir", f"{period_satker['nilai_akhir'].min():.2f}–{period_satker['nilai_akhir'].max():.2f}".replace(".", ",")),
+])
 
-    ranking = ikpa_summary(ikpa).rename(columns={"satker": "Satker", "region": "Wilayah", "illustrative_ikpa_score": "Skor ilustratif", "data_classification": "Klasifikasi"})
-    with st.container(border=True):
-        st.subheader("Peringkat satker", icon=":material/leaderboard:")
-        st.caption("Peringkat berdasarkan rerata skor ilustratif, bukan hasil IKPA resmi.")
-        st.dataframe(ranking, width="stretch", hide_index=True, column_config={"Skor ilustratif": st.column_config.NumberColumn("Skor ilustratif", format="%.1f")}, alt="Peringkat satker berdasarkan rerata skor ilustratif.")
+if period_satker.empty:
+    st.warning("Belum ada data satker untuk periode yang dipilih.")
+else:
+    indicator = period_scores.groupby("indicator", as_index=False).agg(
+        mean_score=("score", "mean"), min_score=("score", "min"), max_score=("score", "max"), observations=("score", "count")
+    ).sort_values("mean_score")
+    left, right = st.columns([1.2, 1])
+    with left.container(border=True):
+        st.subheader("Rata-rata nilai indikator")
+        st.caption("Rata-rata deskriptif antar-satker; bukan bobot atau kontribusi resmi terhadap Nilai Akhir.")
+        fig = px.bar(indicator, x="mean_score", y="indicator", orientation="h", text_auto=".2f", range_x=[0, 100])
+        st.plotly_chart(style_plotly_figure(fig, title="Rata-rata tujuh indikator", x_title="Nilai rata-rata", y_title=""), width="stretch", theme=None, config=chart_config())
+    with right.container(border=True):
+        st.subheader("Distribusi Nilai Akhir")
+        dist = px.histogram(period_satker, x="nilai_akhir", nbins=10, color_discrete_sequence=["#00B5E2"])
+        st.plotly_chart(style_plotly_figure(dist, title="Sebaran nilai antar-satker", x_title="Nilai Akhir", y_title="Jumlah satker"), width="stretch", theme=None, config=chart_config())
 
-    distribution_chart = px.histogram(ranking, x="Skor ilustratif", nbins=5, color_discrete_sequence=["#1769AA"])
-    distribution_chart.update_traces(hovertemplate="Rentang skor: %{x}<br>Jumlah satker: %{y}<extra></extra>")
-    with st.container(border=True):
-        st.subheader("Distribusi performa satker", icon=":material/insights:")
-        st.plotly_chart(style_plotly_figure(distribution_chart, title="Distribusi skor satker", x_title="Skor ilustratif", y_title="Jumlah satker"), width="stretch", theme=None, config=chart_config(), alt="Distribusi jumlah satker menurut rentang skor ilustratif.")
-
-    ranking_by_period = rank_satker_by_period(ikpa)
-    latest_period = sorted(ranking_by_period["period"].unique())[-1]
-    latest_ranking = ranking_by_period[ranking_by_period["period"] == latest_period].rename(columns={"rank": "Peringkat", "satker": "Satker", "illustrative_score": "Skor ilustratif"})
     top, bottom = st.columns(2)
     with top.container(border=True):
-        st.subheader("Top 5 satker", icon=":material/arrow_upward:")
-        st.caption(f"Periode {latest_period}")
-        st.dataframe(latest_ranking.nsmallest(5, "Peringkat")[["Peringkat", "Satker", "Skor ilustratif"]], width="stretch", hide_index=True, alt="Lima satker dengan skor ilustratif tertinggi pada periode terakhir.")
+        st.subheader("Top 5 satker")
+        st.dataframe(period_satker.nlargest(5, "nilai_akhir")[["kode_satker", "satker", "nilai_akhir"]].rename(columns={"kode_satker":"Kode Satker", "satker":"Nama Satker", "nilai_akhir":"Nilai Akhir"}), width="stretch", hide_index=True)
     with bottom.container(border=True):
-        st.subheader("Bottom 5 satker", icon=":material/arrow_downward:")
-        st.caption(f"Periode {latest_period}")
-        st.dataframe(latest_ranking.nlargest(5, "Peringkat")[["Peringkat", "Satker", "Skor ilustratif"]], width="stretch", hide_index=True, alt="Lima satker dengan skor ilustratif terendah pada periode terakhir.")
+        st.subheader("Bottom 5 satker")
+        st.dataframe(period_satker.nsmallest(5, "nilai_akhir")[["kode_satker", "satker", "nilai_akhir"]].rename(columns={"kode_satker":"Kode Satker", "satker":"Nama Satker", "nilai_akhir":"Nilai Akhir"}), width="stretch", hide_index=True)
 
-    warnings = early_warning_declines(ikpa)
     with st.container(border=True):
-        st.subheader("Peringatan dini perubahan skor", icon=":material/notification_important:")
-        st.caption("Aturan demonstrasi: penurunan pada dua periode tersedia terakhir untuk satker dan indikator yang sama.")
-        if warnings.empty:
-            st.success("Tidak ada penurunan yang dapat dievaluasi dari periode yang dipilih.", icon=":material/check_circle:")
-        else:
-            st.warning(f"Terdapat {len(warnings)} penurunan skor ilustratif yang perlu ditinjau.", icon=":material/warning:")
-            st.dataframe(warnings, width="stretch", hide_index=True, column_config={"previous_score": st.column_config.NumberColumn("Skor sebelumnya", format="%.1f"), "current_score": st.column_config.NumberColumn("Skor terkini", format="%.1f"), "change": st.column_config.NumberColumn("Perubahan", format="%.1f")}, alt="Daftar perubahan turun pada skor ilustratif antara dua periode terakhir.")
-else:
-    st.warning("Tidak ada data yang cocok dengan filter.", icon=":material/filter_alt_off:")
+        st.subheader("Pencarian dan pemeringkatan satker")
+        query = st.text_input("Cari kode atau nama satker", placeholder="Masukkan kode atau nama satker")
+        filtered = period_satker.copy()
+        if query.strip():
+            mask = filtered["kode_satker"].astype(str).str.contains(query.strip(), case=False, na=False) | filtered["satker"].str.contains(query.strip(), case=False, na=False)
+            filtered = filtered[mask]
+        filtered = filtered.sort_values(["nilai_akhir", "satker"], ascending=[False, True]).reset_index(drop=True)
+        filtered.insert(0, "Peringkat", range(1, len(filtered)+1))
+        st.dataframe(
+            filtered[["Peringkat", "kode_ba", "kode_satker", "satker", "nilai_akhir", "dispensasi_spm_pengurangan"]].rename(
+                columns={"kode_ba":"Kode BA", "kode_satker":"Kode Satker", "satker":"Nama Satker", "nilai_akhir":"Nilai Akhir", "dispensasi_spm_pengurangan":"Pengurangan Dispensasi SPM"}
+            ),
+            width="stretch", hide_index=True,
+            column_config={"Nilai Akhir": st.column_config.NumberColumn(format="%.2f"), "Pengurangan Dispensasi SPM": st.column_config.NumberColumn(format="%.2f")},
+        )
+        st.download_button(
+            "Unduh peringkat satker (CSV)",
+            filtered.to_csv(index=False).encode("utf-8-sig"),
+            file_name=f"peringkat_ikpa_{selected_period}.csv",
+            mime="text/csv",
+        )
 
-metadata_expander(data["metadata"], ikpa["dataset_id"].unique().tolist() if not ikpa.empty else [])
-with st.expander("Validasi template Excel IKPA (lokal, tanpa penyimpanan)", icon=":material/upload_file:"):
-    st.caption("Berkas tidak disimpan atau dieksekusi. Hanya XLSX tanpa macro, maksimum 10 MB, dengan struktur template yang diizinkan.")
-    uploaded = st.file_uploader("Pilih template IKPA", type=["xlsx"], key="ikpa-template-check")
-    if uploaded is not None:
-        result = validate_ikpa_excel(uploaded.getvalue(), uploaded.name)
-        (st.success if result.valid else st.error)(" ".join(result.messages))
+    with st.container(border=True):
+        st.subheader("Indikator untuk ditinjau")
+        if indicator.empty:
+            st.info("Data indikator tidak tersedia untuk periode ini.")
+        else:
+            low = indicator[indicator["mean_score"] < 80]
+            st.caption("Ambang 80 merupakan penanda analitis internal untuk membantu peninjauan, bukan ambang resmi penilaian IKPA.")
+            if low.empty:
+                st.success("Tidak ada rata-rata indikator di bawah ambang analitis 80.")
+            else:
+                st.dataframe(low.rename(columns={"indicator":"Indikator", "mean_score":"Rata-rata", "min_score":"Minimum", "max_score":"Maksimum", "observations":"Jumlah satker"}), width="stretch", hide_index=True)
+
+    st.caption("Catatan: nilai akhir dan indikator berasal dari kolom workbook. Statistik rata-rata dihitung secara deskriptif. Tidak ada pembobotan atau rekonstruksi formula resmi.")
+
+with st.container(border=True):
+    st.subheader("Arsip historis 2022–2025")
+    st.warning("Workbook historis yang diterima hanya memuat identitas laporan dan kode KPPN, tanpa tabel nilai numerik. Arsip ditampilkan sebagai register sumber; grafik tren tahunan belum dapat dihitung.", icon=":material/info:")
+    st.dataframe(archive[archive["year"].between(2022, 2025)], width="stretch", hide_index=True)
+
+metadata_expander(metadata, ["PUB-IKPA-LLG-2026-08"])
