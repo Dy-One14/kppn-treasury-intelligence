@@ -68,7 +68,7 @@ def test_executive_period_filter_updates_kpis_and_chart() -> None:
 
 
 def test_executive_kpis_use_compact_rupiah_format() -> None:
-    from kppn_treasury.services import load_prototype_data, summarize_apbn
+    from kppn_treasury.services import load_prototype_data, summarize_apbn_snapshot
     from kppn_treasury.ui import format_rupiah
 
     app = AppTest.from_file(
@@ -78,7 +78,7 @@ def test_executive_kpis_use_compact_rupiah_format() -> None:
     data = load_prototype_data(
         include_classifications=["PUBLIC", "SIMULATED"]
     )
-    summary = summarize_apbn(data["apbn"])
+    summary = summarize_apbn_snapshot(data["apbn"])
 
     assert not app.exception
     assert app.metric[0].value == format_rupiah(summary["allocation"])
@@ -103,3 +103,22 @@ def test_admin_page_fails_closed_when_password_secret_is_missing() -> None:
     app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "6_Admin_Data.py").run(timeout=30)
     assert not app.exception
     assert any("ADMIN_PASSWORD belum dikonfigurasi" in error.value for error in app.error)
+
+
+def test_executive_budget_uses_latest_allocation_snapshot_not_monthly_sum() -> None:
+    from kppn_treasury.services import load_prototype_data, summarize_apbn_snapshot
+
+    data = load_prototype_data(include_classifications=["SIMULATED"])
+    summary = summarize_apbn_snapshot(data["apbn"])
+
+    latest_period = data["apbn"]["period"].astype(str).max()
+    latest_pagu = data["apbn"].loc[
+        data["apbn"]["period"].astype(str) == latest_period, "allocation"
+    ].sum()
+    cumulative_realization = data["apbn"]["realization"].sum()
+
+    assert summary["allocation"] == float(latest_pagu)
+    assert summary["realization"] == float(cumulative_realization)
+    assert summary["realization_pct"] == pytest.approx(
+        cumulative_realization / latest_pagu * 100
+    )
