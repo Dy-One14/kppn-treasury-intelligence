@@ -99,6 +99,27 @@ def summarize_apbn(apbn: pd.DataFrame) -> dict[str, float | None]:
             "realization_pct": realization_percent(realization, allocation)}
 
 
+def summarize_apbn_snapshot(apbn: pd.DataFrame) -> dict[str, float | None]:
+    """Summarize monthly-flow realization against the latest selected allocation snapshot.
+
+    The prototype's APBN allocation is repeated as a monthly snapshot, while
+    realization is stored as a monthly flow. Summing allocation across months
+    would therefore double-count the budget.
+    """
+    if apbn.empty:
+        return {"allocation": None, "realization": None, "remaining": None, "realization_pct": None}
+    latest_period = apbn["period"].astype(str).max()
+    latest_snapshot = apbn[apbn["period"].astype(str) == latest_period]
+    allocation = float(latest_snapshot["allocation"].sum())
+    realization = float(apbn["realization"].sum())
+    return {
+        "allocation": allocation,
+        "realization": realization,
+        "remaining": allocation - realization,
+        "realization_pct": realization_percent(realization, allocation),
+    }
+
+
 def aggregate_regions(apbn: pd.DataFrame) -> pd.DataFrame:
     if apbn.empty:
         return pd.DataFrame(columns=["region", "allocation", "realization", "remaining", "realization_pct", "data_classification"])
