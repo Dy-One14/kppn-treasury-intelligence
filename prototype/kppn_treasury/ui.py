@@ -63,10 +63,10 @@ def _brand_css() -> str:
       [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover {{
         background:rgba(255,255,255,.13); transform:translateX(2px);
       }}
-      .main .block-container {{ max-width:1500px; padding-top:2rem; padding-bottom:3rem; }}
+      .main .block-container {{ max-width:1500px; padding-top:1.45rem; padding-bottom:3rem; }}
       h1,h2,h3 {{ color:{NAVY}; letter-spacing:-.025em; }}
       h1 {{ font-weight:850!important; }}
-      .kti-hero {{ position:relative; overflow:hidden; border-radius:22px; padding:1.65rem 1.8rem;
+      .kti-hero {{ position:relative; overflow:hidden; border-radius:20px; padding:1.25rem 1.55rem;
         color:{WHITE}; background:linear-gradient(112deg,{NAVY} 0%,#0757A6 54%,{CYAN} 100%);
         box-shadow:0 14px 34px rgba(4,57,137,.15); margin-bottom:1.35rem;
         animation:kti-enter .55s ease-out both; }}
@@ -84,7 +84,13 @@ def _brand_css() -> str:
         transition:transform .2s ease, box-shadow .2s ease; }}
       div[data-testid="stMetric"]:hover {{ transform:translateY(-2px); box-shadow:0 9px 22px rgba(15,42,78,.08); }}
       div[data-testid="stMetricLabel"] {{ color:{TEXT_MUTED}; font-size:.83rem; }}
-      div[data-testid="stMetricValue"] {{ color:{NAVY}; font-weight:850; }}
+      div[data-testid="stMetricValue"] {{ color:{NAVY}; font-weight:850; font-size:clamp(1.18rem,1.65vw,1.72rem); line-height:1.2; overflow-wrap:anywhere; }}
+      div[data-testid="stMetric"] {{ min-width:0; }}
+      div[data-testid="stMetricLabel"] p {{ line-height:1.25; }}
+      .kti-note,.kti-gold-note {{ line-height:1.65; font-size:.94rem; }}
+      .kti-note b,.kti-gold-note b {{ color:{NAVY}; }}
+      [data-testid="stImage"] img {{ border-radius:16px; }}
+      [data-testid="stPageLink"] a {{ border-radius:9px; }}
       [data-testid="stVerticalBlockBorderWrapper"] {{ border-color:#E5EAF1!important; border-radius:15px!important; }}
       .stButton>button,.stDownloadButton>button {{ border-radius:10px; font-weight:650;
         transition:transform .16s ease,box-shadow .16s ease,background .16s ease; }}
