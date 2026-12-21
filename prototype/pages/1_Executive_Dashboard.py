@@ -44,12 +44,16 @@ ikpa_satker = (
     if IKPA_PATH.exists()
     else pd.DataFrame()
 )
-if not ikpa_satker.empty and periods:
-    ikpa_satker = ikpa_satker[ikpa_satker["period"].isin(periods)]
-if not ikpa_satker.empty and regions:
-    # The public source currently reports a KPPN-wide region label.
-    # Do not apply the simulated APBN regional filter to that public dataset.
-    pass
+if not ikpa_satker.empty:
+    if periods:
+        ikpa_satker = ikpa_satker[ikpa_satker["period"].isin(periods)]
+    else:
+        ikpa_satker = ikpa_satker.iloc[0:0]
+    if "PUBLIC" not in classifications:
+        ikpa_satker = ikpa_satker.iloc[0:0]
+
+# The public IKPA source is published at KPPN-wide coverage. The simulated
+# APBN region filter cannot be safely mapped to individual public satker rows.
 ikpa_mean = (
     float(ikpa_satker["nilai_akhir"].mean())
     if not ikpa_satker.empty and "nilai_akhir" in ikpa_satker
