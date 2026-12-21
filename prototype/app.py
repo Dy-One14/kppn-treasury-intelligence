@@ -6,52 +6,119 @@ from kppn_treasury.services import load_prototype_data
 from kppn_treasury.ui import configure_page, render_hero
 
 ROOT = Path(__file__).resolve().parents[1]
-PHOTO = ROOT / "prototype" / "assets" / "kppn-lubuk-linggau-building.webp"
+ASSET_DIR = ROOT / "prototype" / "assets"
+PHOTO = ASSET_DIR / "kppn-lubuk-linggau-building-banner.webp"
 
 configure_page("Beranda")
 data = load_prototype_data(include_classifications=["PUBLIC", "SIMULATED"])
-render_hero(
-    "KPPN Treasury Intelligence",
-    "Pusat pemantauan APBN, kinerja pelaksanaan anggaran, dan informasi fiskal regional untuk mendukung analisis perbendaharaan.",
-    "KPPN LUBUK LINGGAU · TREASURY INTELLIGENCE",
-)
-left, right = st.columns([1.2, 1], vertical_alignment="center")
-with left:
-    st.subheader("Satu ruang kerja untuk insight perbendaharaan")
-    st.write(
-        "Platform ini mengintegrasikan ringkasan eksekutif, monitoring APBN, "
-        "analisis IKPA, pemantauan fiskal regional, dan pelaporan dalam satu antarmuka."
+
+# --- Institutional landing hero ------------------------------------------------
+hero_left, hero_right = st.columns([1.35, 0.9], gap="large", vertical_alignment="center")
+with hero_left:
+    render_hero(
+        "KPPN Treasury Intelligence",
+        "Integrated Treasury Monitoring & Intelligence untuk mendukung pemantauan "
+        "pelaksanaan APBN, evaluasi kinerja satker, dan analisis fiskal regional.",
+        "KPPN LUBUK LINGGAU · TREASURY INTELLIGENCE",
     )
     st.markdown(
-        '<div class="kti-note"><b>Transparansi data.</b> Data IKPA publik ditampilkan terpisah '
-        'dari dataset APBN dan fiskal simulasi. Setiap halaman menyertakan sumber dan periode data.</div>',
+        '<div class="kti-note"><b>Ruang kerja analisis perbendaharaan.</b> '
+        'Gunakan modul di bawah untuk menelusuri indikator, tren, dan informasi '
+        'sesuai sumber serta klasifikasi datanya.</div>',
         unsafe_allow_html=True,
     )
-with right:
+with hero_right:
     if PHOTO.exists():
         st.image(str(PHOTO), use_container_width=True, caption="KPPN Lubuk Linggau")
 
-st.subheader("Modul aplikasi", divider="gray")
-modules = [
-    ("Executive Dashboard", "Ringkasan indikator utama dan status sumber data.", "1_Executive_Dashboard"),
-    ("Monitoring APBN", "Pemantauan pagu, realisasi, dan tren anggaran.", "2_Monitoring_APBN"),
-    ("IKPA Intelligence", "Analisis nilai akhir, indikator, dan peringkat satker.", "3_IKPA_Intelligence"),
-    ("Pemantauan Fiskal Regional", "Perbandingan komponen fiskal wilayah kerja.", "4_Pemantauan_Fiskal_Regional"),
-    ("Reporting Center", "Pratinjau dan ekspor laporan berdasarkan klasifikasi.", "5_Reporting_Center"),
-    ("Admin Data", "Validasi unggahan Excel dan pengelolaan batch IKPA.", "6_Admin_Data"),
-]
-cols = st.columns(3)
-for i, (name, description, _) in enumerate(modules):
-    with cols[i % 3]:
-        with st.container(border=True):
-            st.markdown(f"**{name}**")
-            st.caption(description)
-
+# --- At-a-glance ---------------------------------------------------------------
+st.subheader("Sekilas platform", divider="gray")
 public_ikpa = data["ikpa"]
+satker_count = (
+    public_ikpa["kode_satker"].nunique()
+    if not public_ikpa.empty and "kode_satker" in public_ikpa.columns
+    else 0
+)
 simulated_count = sum(len(data[key]) for key in ("apbn", "fiscal"))
-st.divider()
-a, b, c = st.columns(3)
-a.metric("Observasi IKPA publik", f"{len(public_ikpa):,}")
-b.metric("Satker pada periode aktif", f"{public_ikpa['kode_satker'].nunique():,}" if not public_ikpa.empty and "kode_satker" in public_ikpa else "0")
-c.metric("Observasi APBN & fiskal simulasi", f"{simulated_count:,}")
-st.caption("Sumber IKPA: workbook Indikator Pelaksanaan Anggaran Satker KPPN Lubuk Linggau, periode Agustus 2026. APBN dan fiskal pada modul terkait tetap berlabel SIMULATED.")
+
+k1, k2, k3 = st.columns(3)
+with k1:
+    st.metric("Observasi IKPA publik", f"{len(public_ikpa):,}", border=True)
+with k2:
+    st.metric("Satker dalam dataset IKPA", f"{satker_count:,}", border=True)
+with k3:
+    st.metric("Observasi APBN & fiskal simulasi", f"{simulated_count:,}", border=True)
+
+st.caption(
+    "IKPA menggunakan dataset publik yang tersedia pada repository. "
+    "Dataset APBN dan fiskal regional pada prototype tetap berstatus SIMULATED."
+)
+
+# --- Module launcher ------------------------------------------------------------
+st.subheader("Jelajahi modul", divider="gray")
+modules = [
+    (
+        "Executive Dashboard",
+        "Ringkasan indikator utama, kinerja IKPA, realisasi anggaran, dan highlight eksekutif.",
+        "pages/1_Executive_Dashboard.py",
+        ":material/space_dashboard:",
+    ),
+    (
+        "Monitoring APBN",
+        "Pemantauan pagu, realisasi, klasifikasi belanja, dan tren anggaran.",
+        "pages/2_Monitoring_APBN.py",
+        ":material/account_balance_wallet:",
+    ),
+    (
+        "IKPA Intelligence",
+        "Analisis nilai akhir, indikator, distribusi, dan peringkat satuan kerja.",
+        "pages/3_IKPA_Intelligence.py",
+        ":material/monitoring:",
+    ),
+    (
+        "Pemantauan Fiskal Regional",
+        "Eksplorasi komponen fiskal dan perbandingan wilayah kerja.",
+        "pages/4_Pemantauan_Fiskal_Regional.py",
+        ":material/map:",
+    ),
+    (
+        "Reporting Center",
+        "Pratinjau dan ekspor laporan dengan kontrol klasifikasi data.",
+        "pages/5_Reporting_Center.py",
+        ":material/description:",
+    ),
+    (
+        "Admin Data",
+        "Validasi unggahan, pengelolaan batch, dan pemeriksaan data.",
+        "pages/6_Admin_Data.py",
+        ":material/database:",
+    ),
+]
+
+for start in range(0, len(modules), 3):
+    columns = st.columns(3, gap="medium")
+    for column, (name, description, page_path, icon) in zip(columns, modules[start : start + 3]):
+        with column:
+            with st.container(border=True):
+                st.markdown(f"**{name}**")
+                st.caption(description)
+                st.page_link(page_path, label="Buka modul", icon=icon)
+
+# --- Data transparency ----------------------------------------------------------
+with st.container(border=True):
+    st.markdown("**Transparansi dan batas penggunaan data**")
+    public_col, simulated_col = st.columns(2)
+    with public_col:
+        st.badge("PUBLIC", color="blue")
+        st.caption(
+            "Dataset IKPA publik ditampilkan sesuai workbook sumber dan periode "
+            "yang tercatat pada metadata."
+        )
+    with simulated_col:
+        st.badge("SIMULATED", color="orange")
+        st.caption(
+            "Dataset APBN dan fiskal regional merupakan data simulasi untuk "
+            "demonstrasi fungsi aplikasi, bukan angka realisasi resmi."
+        )
+
+st.caption("KPPN Treasury Intelligence · KPPN Lubuk Linggau")
