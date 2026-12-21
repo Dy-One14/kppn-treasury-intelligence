@@ -125,7 +125,7 @@ if apbn.empty:
 else:
     monthly = (
         apbn.groupby("period", as_index=False)
-        .agg(realization=("realization", "sum"), allocation=("allocation", "last"))
+        .agg(realization=("realization", "sum"), allocation=("allocation", "sum"))
         .sort_values("period")
     )
     monthly["cumulative_realization"] = monthly["realization"].cumsum()
