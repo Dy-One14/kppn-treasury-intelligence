@@ -19,6 +19,7 @@ from kppn_treasury.ui import (
     format_rupiah,
     metadata_expander,
     percentage_column,
+    render_page_intro,
     style_plotly_figure,
 )
 
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 IKPA_PATH = ROOT / "data" / "public" / "ikpa_satker_2026.csv"
 
 configure_page("Executive Dashboard")
+render_page_intro("EXECUTIVE TREASURY OVERVIEW", "Ringkasan posisi anggaran, kinerja pelaksanaan, dan indikator fiskal untuk membantu pimpinan membaca kondisi secara cepat.", source="IKPA: PUBLIC · APBN dan TKD: SIMULATED")
 data = load_prototype_data(include_classifications=["PUBLIC", "SIMULATED"])
 periods, regions, classifications = common_filters(data, "exec")
 
@@ -75,7 +77,6 @@ st.caption(
     f"Periode APBN terakhir yang dipilih: {latest_period or 'Tidak tersedia'} · "
     "IKPA menggunakan data publik · APBN/TKD menggunakan data simulasi."
 )
-kpi_columns = st.columns(5, gap="small")
 kpis = [
     ("Total pagu", format_rupiah(summary["allocation"])),
     ("Realisasi", format_rupiah(summary["realization"])),
@@ -86,7 +87,9 @@ kpis = [
     ),
     ("TKD terpantau · simulasi", format_rupiah(tkd)),
 ]
-for column, (label, value) in zip(kpi_columns, kpis):
+kpi_row_one = st.columns(3, gap="medium")
+kpi_row_two = st.columns(2, gap="medium")
+for column, (label, value) in zip(kpi_row_one + kpi_row_two, kpis):
     with column:
         st.metric(label, value, border=True)
 

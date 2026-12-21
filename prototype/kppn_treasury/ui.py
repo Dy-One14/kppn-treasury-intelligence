@@ -63,10 +63,19 @@ def _brand_css() -> str:
       [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover {{
         background:rgba(255,255,255,.13); transform:translateX(2px);
       }}
-      .main .block-container {{ max-width:1500px; padding-top:1.45rem; padding-bottom:3rem; }}
-      h1,h2,h3 {{ color:{NAVY}; letter-spacing:-.025em; }}
-      h1 {{ font-weight:850!important; }}
-      .kti-hero {{ position:relative; overflow:hidden; border-radius:20px; padding:1.25rem 1.55rem;
+      .main .block-container {{ max-width:1580px; padding:1.35rem clamp(1rem,2.2vw,2.25rem) 3.5rem; }}
+      h1,h2,h3 {{ color:{NAVY}; letter-spacing:-.03em; }}
+      h1 {{ font-weight:850!important; font-size:clamp(1.8rem,3vw,2.55rem)!important; }}
+      h2 {{ font-weight:780!important; font-size:1.38rem!important; margin-top:1.15rem!important; }}
+      h3 {{ font-weight:740!important; font-size:1.08rem!important; }}
+      [data-testid="stSidebar"] {{ box-shadow:5px 0 24px rgba(4,25,65,.08); }}
+      [data-testid="stSidebar"] [data-testid="stImage"] img {{ box-shadow:0 8px 22px rgba(0,0,0,.12); }}
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{ font-size:.84rem; }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"] a {{ padding:.38rem .55rem; }}
+      [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] {{
+        background:rgba(255,255,255,.17); border-left:3px solid {GOLD}; font-weight:750;
+      }}
+      .kti-hero {{ position:relative; overflow:hidden; border-radius:22px; padding:1.55rem 1.8rem;
         color:{WHITE}; background:linear-gradient(112deg,{NAVY} 0%,#0757A6 54%,{CYAN} 100%);
         box-shadow:0 14px 34px rgba(4,57,137,.15); margin-bottom:1.35rem;
         animation:kti-enter .55s ease-out both; }}
@@ -77,21 +86,33 @@ def _brand_css() -> str:
         font-size:.7rem; font-weight:850; color:{GOLD}; }}
       .kti-hero h1 {{ position:relative; z-index:1; color:{WHITE}; margin:.48rem 0 .42rem;
         font-size:clamp(1.8rem,3.5vw,2.65rem); font-weight:850; }}
-      .kti-hero p {{ position:relative; z-index:1; color:rgba(255,255,255,.9); margin:0; max-width:900px; }}
+      .kti-hero p {{ position:relative; z-index:1; color:rgba(255,255,255,.92); margin:0; max-width:900px; line-height:1.7; }}
       .kti-section {{ border-left:4px solid {GOLD}; padding-left:.8rem; }}
+      .kti-page-intro {{ color:{TEXT_MUTED}; margin:-.35rem 0 1.15rem; line-height:1.65; max-width:980px; }}
+      .kti-overline {{ color:{TEXT_MUTED}; font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }}
+      .kti-status {{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.68rem .9rem;
+        background:#F0F6FC; border:1px solid #DCE8F4; border-radius:12px; color:{TEXT_PRIMARY}; font-size:.84rem; }}
+      .kti-status-dot {{ width:8px; height:8px; border-radius:50%; background:{SUCCESS}; display:inline-block; }}
+      .kti-module-title {{ color:{NAVY}; font-weight:800; font-size:1rem; margin-bottom:.35rem; }}
+      .kti-module-desc {{ color:{TEXT_MUTED}; font-size:.86rem; line-height:1.55; min-height:3.8rem; }}
+      .kti-footnote {{ color:{TEXT_MUTED}; font-size:.78rem; line-height:1.55; }}
       div[data-testid="stMetric"] {{ background:{WHITE}; border:1px solid #E5EAF1;
         border-radius:15px; padding:1rem; box-shadow:0 4px 14px rgba(15,42,78,.035);
         transition:transform .2s ease, box-shadow .2s ease; }}
       div[data-testid="stMetric"]:hover {{ transform:translateY(-2px); box-shadow:0 9px 22px rgba(15,42,78,.08); }}
       div[data-testid="stMetricLabel"] {{ color:{TEXT_MUTED}; font-size:.83rem; }}
-      div[data-testid="stMetricValue"] {{ color:{NAVY}; font-weight:850; font-size:clamp(1.18rem,1.65vw,1.72rem); line-height:1.2; overflow-wrap:anywhere; }}
+      div[data-testid="stMetricValue"] {{ color:{NAVY}; font-weight:850; font-size:clamp(1.05rem,1.45vw,1.58rem); line-height:1.2; overflow-wrap:anywhere; white-space:normal; }}
       div[data-testid="stMetric"] {{ min-width:0; }}
       div[data-testid="stMetricLabel"] p {{ line-height:1.25; }}
       .kti-note,.kti-gold-note {{ line-height:1.65; font-size:.94rem; }}
       .kti-note b,.kti-gold-note b {{ color:{NAVY}; }}
       [data-testid="stImage"] img {{ border-radius:16px; }}
       [data-testid="stPageLink"] a {{ border-radius:9px; }}
-      [data-testid="stVerticalBlockBorderWrapper"] {{ border-color:#E5EAF1!important; border-radius:15px!important; }}
+      [data-testid="stVerticalBlockBorderWrapper"] {{ border-color:#E3EAF2!important; border-radius:16px!important; box-shadow:0 5px 18px rgba(15,42,78,.025); }}
+      [data-testid="stPlotlyChart"] {{ border-radius:12px; }}
+      [data-testid="stDataFrame"] {{ box-shadow:0 4px 14px rgba(15,42,78,.025); }}
+      [data-testid="stTabs"] [role="tab"] {{ padding:.65rem .9rem; }}
+      [data-testid="stAlert"] {{ border-radius:12px; }}
       .stButton>button,.stDownloadButton>button {{ border-radius:10px; font-weight:650;
         transition:transform .16s ease,box-shadow .16s ease,background .16s ease; }}
       .stButton>button:hover,.stDownloadButton>button:hover {{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(4,57,137,.12); }}
@@ -109,6 +130,7 @@ def _brand_css() -> str:
         .main .block-container {{ padding-left:1rem; padding-right:1rem; }}
         .kti-hero {{ padding:1.15rem; border-radius:16px; }}
         .kti-brand-name {{ font-size:.9rem; }}
+        div[data-testid="stMetricValue"] {{ font-size:1.12rem; }}
       }}
     </style>
     """
@@ -139,6 +161,17 @@ def configure_page(title: str, data_classification: str | None = None) -> None:
             color = {"PUBLIC": "blue", "SIMULATED": "orange", "INTERNAL": "red"}.get(data_classification, "gray")
             st.badge(f"DATA {data_classification}", color=color)
     st.title(title)
+
+
+def render_page_intro(eyebrow: str, description: str, *, source: str | None = None) -> None:
+    """Render a consistent compact introduction for operational module pages."""
+    st.markdown(f'<div class="kti-overline">{eyebrow}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="kti-page-intro">{description}</div>', unsafe_allow_html=True)
+    if source:
+        st.markdown(
+            f'<div class="kti-status"><span class="kti-status-dot"></span><b>Sumber data</b> {source}</div>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_hero(title: str, subtitle: str, eyebrow: str = "TREASURY INTELLIGENCE") -> None:

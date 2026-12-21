@@ -22,9 +22,11 @@ render_hero(
 
 
 def _admin_password() -> str | None:
-    value = os.getenv("ADMIN_PASSWORD")
-    if value:
-        return str(value)
+    # An explicitly present (even empty) environment variable takes precedence.
+    # This also makes fail-closed behavior deterministic in automated tests.
+    if "ADMIN_PASSWORD" in os.environ:
+        value = os.environ.get("ADMIN_PASSWORD", "")
+        return str(value) if value else None
     try:
         value = st.secrets.get("ADMIN_PASSWORD")
         return str(value) if value else None

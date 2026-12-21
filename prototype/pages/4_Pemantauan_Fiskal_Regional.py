@@ -11,10 +11,12 @@ from kppn_treasury.ui import (
     format_rupiah,
     metadata_expander,
     render_kpi_grid,
+    render_page_intro,
     style_plotly_figure,
 )
 
 configure_page("Pemantauan Fiskal Regional")
+render_page_intro("REGIONAL FISCAL INTELLIGENCE", "Bandingkan komponen fiskal antarwilayah kerja dan telusuri perubahannya dari waktu ke waktu.", source="Dataset fiskal simulasi · tiga wilayah kerja.")
 data = load_prototype_data()
 periods, regions, classifications = common_filters(data, "fiscal")
 fiscal = filter_frame(data["fiscal"], periods, regions, classifications)

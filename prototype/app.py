@@ -32,7 +32,8 @@ with hero_right:
         st.image(str(PHOTO), use_container_width=True, caption="KPPN Lubuk Linggau")
 
 # --- At-a-glance ---------------------------------------------------------------
-st.subheader("Sekilas platform", divider="gray")
+st.markdown('<div class="kti-overline">AT A GLANCE · PLATFORM OVERVIEW</div>', unsafe_allow_html=True)
+st.subheader("Satu ruang kerja untuk insight perbendaharaan", divider="gray")
 public_ikpa = data["ikpa"]
 satker_count = (
     public_ikpa["kode_satker"].nunique()
@@ -55,6 +56,7 @@ st.caption(
 )
 
 # --- Module launcher ------------------------------------------------------------
+st.markdown('<div class="kti-overline">WORKSPACE</div>', unsafe_allow_html=True)
 st.subheader("Jelajahi modul", divider="gray")
 modules = [
     (
@@ -100,13 +102,15 @@ for start in range(0, len(modules), 3):
     for column, (name, description, page_path, icon) in zip(columns, modules[start : start + 3]):
         with column:
             with st.container(border=True):
-                st.markdown(f"**{name}**")
-                st.caption(description)
-                st.page_link(page_path, label="Buka modul", icon=icon)
+                st.markdown(f'<div class="kti-module-title">{name}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="kti-module-desc">{description}</div>', unsafe_allow_html=True)
+                st.page_link(page_path, label="Buka workspace", icon=icon, use_container_width=True)
 
 # --- Data transparency ----------------------------------------------------------
+st.markdown('<div class="kti-overline">DATA GOVERNANCE</div>', unsafe_allow_html=True)
+st.subheader("Transparansi dan batas penggunaan data", divider="gray")
 with st.container(border=True):
-    st.markdown("**Transparansi dan batas penggunaan data**")
+    st.markdown("**Klasifikasi sumber data**")
     public_col, simulated_col = st.columns(2)
     with public_col:
         st.badge("PUBLIC", color="blue")
@@ -121,4 +125,5 @@ with st.container(border=True):
             "demonstrasi fungsi aplikasi, bukan angka realisasi resmi."
         )
 
-st.caption("KPPN Treasury Intelligence · KPPN Lubuk Linggau")
+st.divider()
+st.markdown('<div class="kti-footnote">KPPN Treasury Intelligence · KPPN Lubuk Linggau · Prototype analitik untuk mendukung pemantauan dan pengambilan keputusan.</div>', unsafe_allow_html=True)

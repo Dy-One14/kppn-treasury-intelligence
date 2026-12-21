@@ -7,6 +7,7 @@ from kppn_treasury.ui import (
     classification_badge,
     common_filters,
     configure_page,
+    render_page_intro,
     currency_column,
     format_percentage,
     format_rupiah,
@@ -17,6 +18,7 @@ from kppn_treasury.ui import (
 )
 
 configure_page("Monitoring APBN")
+render_page_intro("BUDGET EXECUTION MONITORING", "Pantau pagu, realisasi, sisa anggaran, dan perubahan penyerapan berdasarkan periode serta wilayah yang dipilih.", source="Dataset APBN simulasi · bukan realisasi resmi.")
 data = load_prototype_data()
 periods, regions, classifications = common_filters(data, "apbn")
 apbn = filter_frame(data["apbn"], periods, regions, classifications)

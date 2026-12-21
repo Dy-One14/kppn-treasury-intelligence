@@ -13,12 +13,13 @@ from kppn_treasury.services import filter_frame, load_prototype_data, summarize_
 from kppn_treasury.storage import database_status, load_report_history, save_report_history
 from kppn_treasury.ui import (
     classification_badge, common_filters, configure_page, format_percentage,
-    format_rupiah, metadata_expander, render_hero, render_kpi_grid,
+    format_rupiah, metadata_expander, render_hero, render_kpi_grid, render_page_intro,
 )
 
 configure_page("Reporting Center")
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
+render_page_intro("REPORTING & PUBLICATION", "Susun laporan eksekutif dan laporan per modul dengan jejak sumber, klasifikasi, serta kontrol kelayakan publikasi.", source="Ekspor publik hanya untuk seluruh sumber PUBLIC, tervalidasi, dan berstatus Published.")
 
 data = load_prototype_data(include_classifications=["PUBLIC", "SIMULATED"])
 periods, regions, classifications = common_filters(data, "report")

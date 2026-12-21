@@ -58,13 +58,17 @@ def test_filters_can_produce_a_safe_empty_state() -> None:
     assert any("Tidak ada data" in warning.value for warning in app.warning)
 
 
-def test_executive_period_filter_updates_kpis_and_chart() -> None:
+def test_executive_period_filter_updates_realization_and_charts() -> None:
     app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "1_Executive_Dashboard.py").run(timeout=30)
-    all_periods_value = app.metric[0].value
+    all_periods_realization = app.metric[1].value
+    all_periods_allocation = app.metric[0].value
     app.multiselect[0].set_value(["2026-06"]).run(timeout=30)
     assert not app.exception
-    assert app.metric[0].value != all_periods_value
-    assert len(app.get("plotly_chart")) == 1
+    # Allocation is a point-in-time budget snapshot and should remain constant;
+    # realization is a monthly flow and must respond to the period filter.
+    assert app.metric[0].value == all_periods_allocation
+    assert app.metric[1].value != all_periods_realization
+    assert len(app.get("plotly_chart")) == 2
 
 
 def test_executive_kpis_use_compact_rupiah_format() -> None:
@@ -99,7 +103,9 @@ def test_reporting_public_mode_rejects_mixed_simulated_data() -> None:
     assert any("Ekspor publik ditolak" in error.value for error in app.error)
 
 
-def test_admin_page_fails_closed_when_password_secret_is_missing() -> None:
+def test_admin_page_fails_closed_when_password_secret_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Explicit empty environment value overrides any developer-local secrets file.
+    monkeypatch.setenv("ADMIN_PASSWORD", "")
     app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "6_Admin_Data.py").run(timeout=30)
     assert not app.exception
     assert any("ADMIN_PASSWORD belum dikonfigurasi" in error.value for error in app.error)
