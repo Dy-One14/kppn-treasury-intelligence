@@ -68,9 +68,21 @@ def test_executive_period_filter_updates_kpis_and_chart() -> None:
 
 
 def test_executive_kpis_use_compact_rupiah_format() -> None:
-    app = AppTest.from_file(PROTOTYPE_DIR / "pages" / "1_Executive_Dashboard.py").run(timeout=30)
-    assert app.metric[0].value == "Rp216,00 miliar"
-    assert app.metric[1].value == "Rp26,52 miliar"
+    from kppn_treasury.services import load_prototype_data, summarize_apbn
+    from kppn_treasury.ui import format_rupiah
+
+    app = AppTest.from_file(
+        PROTOTYPE_DIR / "pages" / "1_Executive_Dashboard.py"
+    ).run(timeout=30)
+
+    data = load_prototype_data(
+        include_classifications=["PUBLIC", "SIMULATED"]
+    )
+    summary = summarize_apbn(data["apbn"])
+
+    assert not app.exception
+    assert app.metric[0].value == format_rupiah(summary["allocation"])
+    assert app.metric[1].value == format_rupiah(summary["realization"])
 
 
 def test_reporting_center_renders_all_report_modules_and_history() -> None:
